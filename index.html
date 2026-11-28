@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#094b34" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kas &amp; Donasi Program</title>
+  <link id="pwaManifest" rel="manifest" />
+  <style>
+    :root {
+      --bg-page: #f2f6f4;
+      --bg-surface: #ffffff;
+      --bg-soft: #eaf3ee;
+      --primary: #0f6b4a;
+      --primary-dark: #094b34;
+      --primary-light: #dff1e9;
+      --accent: #c59b27;
+      --accent-soft: #fbf4df;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --text-main: #18221e;
+      --text-muted: #5b6b64;
+      --border: #d8e3dd;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 16px rgba(15, 107, 74, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    /* Header / Banner Mobile */
+    .app-bar {
+      background-color: var(--primary-dark);
+      background-image: linear-gradient(135deg, rgba(9, 75, 52, 0.92) 0%, rgba(15, 107, 74, 0.88) 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #ffffff;
+      padding: 16px 16px 20px;
+      min-height: 112px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(9, 75, 52, 0.22);
+      transition: background-image 0.25s ease;
+    }
+
+    .app-bar.has-banner {
+      background-image:
+        linear-gradient(180deg, rgba(7, 36, 25, 0.58) 0%, rgba(7, 36, 25, 0.84) 100%),
+        var(--banner-img);
+      min-height: 156px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .app-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .program-switcher-btn {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      min-height: 28px;
+      margin-bottom: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .app-bar h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .app-bar p {
+      font-size: 0.78rem;
+      opacity: 0.94;
+      margin-top: 2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-pill {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 38px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Kartu Saldo Utama */
+    .balance-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .balance-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .balance-amount {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 12px;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-box span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .mini-box strong { font-size: 0.96rem; }
+
+    /* Progress Target */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #209c6f);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-danger { background: var(--danger); color: #fff; width: 100%; }
+    .btn-outline { background: #fff; color: var(--text-main); border: 1px solid var(--border); }
+    .btn-soft { background: var(--bg-soft); color: var(--primary-dark); }
+    .btn-xs { min-height: 34px; padding: 5px 10px; font-size: 0.78rem; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Form */
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .type-btn { background: transparent; color: var(--text-muted); min-height: 40px; }
+    .type-btn.active-in { background: var(--primary); color: #fff; }
+    .type-btn.active-out { background: var(--danger); color: #fff; }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
+
+    input[type="text"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+      border: 1px solid #c8ded2;
+      font-size: 0.78rem;
+    }
+
+    .anon-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #edd9a3;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .anon-box input { width: 20px; height: 20px; accent-color: var(--primary); }
+
+    /* Banner Preview di Modal */
+    .banner-preview-box {
+      width: 100%;
+      height: 110px;
+      border-radius: 12px;
+      border: 1px dashed #9cb5a7;
+      background-color: var(--bg-soft);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    /* List Item Transaksi */
+    .tx-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .tx-name { font-weight: 700; font-size: 0.94rem; }
+    .tx-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .tx-amt-in { font-weight: 800; color: var(--primary); white-space: nowrap; }
+    .tx-amt-out { font-weight: 800; color: var(--danger); white-space: nowrap; }
+
+    .tx-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2ebe6;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-in { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-out { background: var(--danger-soft); color: var(--danger); }
+
+    .prog-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+    }
+    .prog-item.active-prog {
+      border: 2px solid var(--primary);
+      background: #f5fbf8;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 66px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.72rem;
+      border-radius: 0;
+      min-height: 100%;
+      padding: 6px 4px;
+    }
+
+    .nav-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+
+    /* Modal Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 540px;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 20px 16px 24px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .kwitansi-box {
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fcf9;
+      margin: 12px 0;
+    }
+
+    .kwitansi-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 124px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18221e;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app-bar, .container, .bottom-nav, .toast { display: none !important; }
+      .modal-backdrop { position: static; background: none; display: block !important; }
+      .modal-sheet { max-width: 100%; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-bar" id="appBanner">
+    <div class="app-bar-top">
+      <div style="min-width:0;">
+        <button class="program-switcher-btn" onclick="openModal('programsModal')">
+          📂 Ganti / Buat Program ▾
+        </button>
+        <h1 id="hdrProgram" onclick="openSettings()" title="Ketuk untuk ubah program &amp; banner">Program Pengadaan</h1>
+        <p id="hdrOrg">Masjid Nurul Fajri</p>
+      </div>
+      <div class="header-btns">
+        <button class="icon-pill" onclick="openBannerModal()" title="Ganti Foto Banner">🖼️ Banner</button>
+        <button class="icon-pill" onclick="openSettings()" title="Ubah Program &amp; Target">⚙️ Atur</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: BERANDA -->
+    <section id="tab-home" class="tab-view active">
+      <div class="balance-hero">
+        <div class="balance-label">Saldo Kas Tersedia</div>
+        <div class="balance-amount" id="valBalance">Rp 0</div>
+        <div class="mini-stats">
+          <div class="mini-box">
+            <span>💚 Donasi / Kas Masuk</span>
+            <strong style="color:var(--primary);" id="valIncome">Rp 0</strong>
+          </div>
+          <div class="mini-box">
+            <span>❤️ Realisasi Keluar</span>
+            <strong style="color:var(--danger);" id="valExpense">Rp 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>🎯 Progres Target Dana</span>
+          <span style="color:var(--primary);" id="valPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="barProgress"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="valTarget">Target: Rp 0</span>
+          <span id="valEstUnit">Saldo ±0 unit</span>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button class="btn-primary" onclick="goAdd('income')">+ Catat Masuk</button>
+        <button class="btn-outline" onclick="goAdd('expense')">− Catat Keluar</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>Transaksi Terbaru</span>
+          <button class="btn-soft btn-xs" onclick="switchTab('list')">Lihat Semua</button>
+        </div>
+        <div id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORM INPUT -->
+    <section id="tab-form" class="tab-view">
+      <div class="card">
+        <div class="card-head">
+          <span id="formTitle">Catat Transaksi Baru</span>
+          <button class="btn-outline btn-xs" id="btnCancelEdit" style="display:none;" onclick="resetForm()">Batal</button>
+        </div>
+
+        <div class="type-switch">
+          <button type="button" class="type-btn active-in" id="swIn" onclick="setType('income')">+ Kas / Donasi Masuk</button>
+          <button type="button" class="type-btn" id="swOut" onclick="setType('expense')">− Pengeluaran</button>
+        </div>
+
+        <form onsubmit="saveTx(event)">
+          <input type="hidden" id="editId" />
+          <div class="form-group">
+            <label for="fDate">Tanggal</label>
+            <input type="date" id="fDate" required />
+          </div>
+          <div class="form-group">
+            <label for="fName" id="lblName">Nama Penyumbang / Sumber Dana</label>
+            <input type="text" id="fName" placeholder="Contoh: Bpk. Ahmad / Keluarga..." required />
+          </div>
+          <div class="form-group">
+            <label for="fCat">Kategori / Pos Anggaran</label>
+            <select id="fCat"></select>
+          </div>
+          <div class="form-group">
+            <label for="fAmount">Nominal (Rp)</label>
+            <input type="number" inputmode="numeric" id="fAmount" min="1" placeholder="100000" required />
+            <div class="chips">
+              <button type="button" class="chip" onclick="addAmt(50000)">+50rb</button>
+              <button type="button" class="chip" onclick="addAmt(100000)">+100rb</button>
+              <button type="button" class="chip" onclick="addAmt(250000)">+250rb</button>
+              <button type="button" class="chip" onclick="addAmt(500000)">+500rb</button>
+              <button type="button" class="chip" onclick="addAmt(1000000)">+1jt</button>
+            </div>
+          </div>
+          <div class="anon-box" id="rowAnon">
+            <input type="checkbox" id="fAnon" />
+            <label for="fAnon" style="margin:0; font-weight:500;">
+              Samarkan jadi <strong>"Hamba Allah"</strong> saat salin laporan WA
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="fNote">Catatan / Metode Pembayaran</label>
+            <input type="text" id="fNote" placeholder="Transfer / Tunai / Keterangan tambahan..." />
+          </div>
+          <button type="submit" class="btn-primary" id="btnSubmit">💾 Simpan Kas Masuk</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: RIWAYAT LENGKAP -->
+    <section id="tab-list" class="tab-view">
+      <div class="card" style="padding:12px;">
+        <input type="text" id="searchBox" placeholder="🔍 Cari nama, kategori, atau catatan..." oninput="render()" />
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button class="btn-soft btn-xs" style="flex:1;" onclick="setFilter('all')">Semua</button>
+          <button class="btn-soft btn-xs" style="flex:1;" onclick="setFilter('income')">Masuk</button>
+          <button class="btn-soft btn-xs" style="flex:1;" onclick="setFilter('expense')">Keluar</button>
+        </div>
+      </div>
+      <div id="fullList"></div>
+    </section>
+
+    <!-- TAB 4: LAPORAN & BACKUP -->
+    <section id="tab-report" class="tab-view">
+      <div class="card">
+        <div class="card-head"><span>📤 Laporan &amp; Arsip Program Aktif</span></div>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
+          Bagikan rekap kas ke grup WhatsApp atau unduh file <strong>CSV</strong> untuk diunggah ke Google Drive.
+        </p>
+        <div style="display:grid; gap:10px;">
+          <button class="btn-primary" onclick="copyWAReport()">📋 Salin Laporan WhatsApp</button>
+          <button class="btn-outline" onclick="exportCSV()">📊 Download File CSV (Google Drive)</button>
+          <button class="btn-outline" onclick="backupJSON()">💾 Backup Semua Program (.JSON)</button>
+          <button class="btn-outline" onclick="document.getElementById('fileRestore').click()">📂 Pulihkan dari File (.JSON)</button>
+          <input type="file" id="fileRestore" accept=".json,application/json" style="display:none" onchange="restoreJSON(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NAVIGASI BAWAH -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span>Beranda</button>
+    <button class="nav-btn" id="nav-form" onclick="switchTab('form')"><span class="ico">➕</span>Catat</button>
+    <button class="nav-btn" id="nav-list" onclick="switchTab('list')"><span class="ico">📋</span>Riwayat</button>
+    <button class="nav-btn" id="nav-report" onclick="switchTab('report')"><span class="ico">📤</span>Laporan</button>
+  </nav>
+
+  <!-- MODAL GANTI FOTO BANNER -->
+  <div class="modal-backdrop" id="bannerModal" onclick="if(event.target===this)closeModal('bannerModal')">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong>🖼️ Foto Banner Program</strong>
+        <button class="btn-outline btn-xs" onclick="closeModal('bannerModal')">Tutup</button>
+      </div>
+
+      <div class="banner-preview-box" id="bannerPreviewBox">Belum ada foto banner terpasang</div>
+
+      <div class="form-group">
+        <label>Pilih Foto dari Galeri / Penyimpanan HP</label>
+        <button type="button" class="btn-soft" style="width:100%;" onclick="document.getElementById('bannerFileInput').click()">
+          📁 Pilih Foto dari Galeri
+        </button>
+        <input type="file" id="bannerFileInput" accept="image/*" style="display:none" onchange="handleBannerFile(event)" />
+      </div>
+
+      <div class="form-group">
+        <label for="bannerUrlInput">Atau Tempel Link URL Gambar (Opsional)</label>
+        <input type="text" id="bannerUrlInput" placeholder="https://contoh.com/foto-masjid.jpg" oninput="handleBannerUrlInput(this.value)" />
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+        <button type="button" class="btn-outline" onclick="removeBannerImage()">🗑️ Hapus Foto</button>
+        <button type="button" class="btn-primary" onclick="saveBannerImage()">Simpan Banner</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KWITANSI -->
+  <div class="modal-backdrop" id="kwitansiModal" onclick="if(event.target===this)closeModal('kwitansiModal')">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>🧾 Bukti Penerimaan Dana</strong>
+        <button class="btn-outline btn-xs" onclick="closeModal('kwitansiModal')">Tutup</button>
+      </div>
+      <div id="kwitansiBody"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn-primary" onclick="copyKwitansi()">📋 Salin Teks</button>
+        <button class="btn-outline" onclick="window.print()">🖨️ Cetak / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN PROGRAM AKTIF -->
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong>⚙️ Sesuaikan Nama &amp; Target Program</strong>
+        <button class="btn-outline btn-xs" onclick="closeModal('settingsModal')">Tutup</button>
+      </div>
+      <form onsubmit="saveSettings(event)">
+        <div class="form-group">
+          <label for="cfgProgram">Nama Program</label>
+          <input type="text" id="cfgProgram" placeholder="Contoh: Pengadaan Kursi & Tenda / Renovasi" required />
+        </div>
+        <div class="form-group">
+          <label for="cfgOrg">Nama Masjid / Panitia / Lembaga</label>
+          <input type="text" id="cfgOrg" placeholder="Contoh: Masjid Nurul Fajri" required />
+        </div>
+        <div class="form-group">
+          <label for="cfgTarget">Target Dana (Rp)</label>
+          <input type="number" inputmode="numeric" id="cfgTarget" min="0" required />
+        </div>
+        <div class="form-group">
+          <label for="cfgUnitPrice">Harga Acuan Per Satuan (Rp)</label>
+          <input type="number" inputmode="numeric" id="cfgUnitPrice" min="1" required />
+        </div>
+        <div class="form-group">
+          <label for="cfgUnitLabel">Nama Satuan (contoh: unit, kursi, sak semen, paket)</label>
+          <input type="text" id="cfgUnitLabel" placeholder="unit" required />
+        </div>
+        <div class="form-group">
+          <label for="cfgCategories">Daftar Kategori (pisahkan koma)</label>
+          <input type="text" id="cfgCategories" placeholder="Donasi Umum, Material, Perlengkapan, Operasional" required />
+        </div>
+        <button type="submit" class="btn-primary">Simpan Perubahan Program</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DAFTAR & BUAT PROGRAM BARU -->
+  <div class="modal-backdrop" id="programsModal" onclick="if(event.target===this)closeModal('programsModal')">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong>📂 Pilih atau Buat Program Kas</strong>
+        <button class="btn-outline btn-xs" onclick="closeModal('programsModal')">Tutup</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+        Kelola beberapa program kas secara terpisah dalam satu aplikasi.
+      </p>
+      <div id="programListContainer"></div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+      <form onsubmit="createNewProgram(event)">
+        <div class="form-group">
+          <label for="newProgTitle">+ Buat Program Baru</label>
+          <input type="text" id="newProgTitle" placeholder="Contoh: Pengadaan Karpet / Qurban" required />
+        </div>
+        <div class="form-group">
+          <label for="newProgTarget">Target Dana Program Baru (Rp)</label>
+          <input type="number" inputmode="numeric" id="newProgTarget" placeholder="10000000" required />
+        </div>
+        <button type="submit" class="btn-primary">➕ Buat &amp; Buka Program Ini</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function registerManifest() {
+      try {
+        const svgIcon = encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">` +
+          `<rect width="192" height="192" rx="40" fill="#094b34"/>` +
+          `<text x="96" y="118" font-size="92" text-anchor="middle" fill="#ffffff">🕌</text>` +
+          `</svg>`
+        );
+        const manifest = {
+          name: "Kas & Donasi Program",
+          short_name: "Kas Program",
+          start_url: window.location.href,
+          display: "standalone",
+          background_color: "#f2f6f4",
+          theme_color: "#094b34",
+          icons: [
+            { src: `data:image/svg+xml,${svgIcon}`, sizes: "192x192", type: "image/svg+xml" },
+            { src: `data:image/svg+xml,${svgIcon}`, sizes: "512x512", type: "image/svg+xml" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        document.getElementById("pwaManifest").setAttribute("href", URL.createObjectURL(blob));
+      } catch (e) {}
+    })();
+
+    const STORE_KEY = "kas_multi_program_v2";
+    const LEGACY_KEY = "kas_kursi_tenda_masjid_v1";
+
+    function createProgramObj(id, programTitle, orgName, targetAmount, unitPrice, unitLabel, categories, transactions = [], bannerImage = "") {
+      return {
+        id,
+        bannerImage: bannerImage || "",
+        settings: {
+          programTitle,
+          orgName,
+          targetAmount: Number(targetAmount) || 0,
+          unitPrice: Number(unitPrice) || 100000,
+          unitLabel: unitLabel || "unit",
+          categories: categories || ["Donasi Umum", "Perlengkapan", "Operasional"]
+        },
+        transactions
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.programs) && parsed.programs.length > 0) {
+            parsed.programs = parsed.programs.map(p => ({
+              bannerImage: "",
+              ...p,
+              settings: {
+                programTitle: "Program Pengadaan",
+                orgName: "Masjid Nurul Fajri",
+                targetAmount: 0,
+                unitPrice: 100000,
+                unitLabel: "unit",
+                categories: ["Donasi Umum", "Perlengkapan", "Operasional"],
+                ...(p.settings || {})
+              },
+              transactions: Array.isArray(p.transactions) ? p.transactions : []
+            }));
+            return parsed;
+          }
+        }
+        const legacyRaw = localStorage.getItem(LEGACY_KEY);
+        if (legacyRaw) {
+          const leg = JSON.parse(legacyRaw);
+          const p1 = createProgramObj(
+            "prog-1",
+            leg.settings?.programTitle || "Program Pengadaan Kursi & Tenda",
+            leg.settings?.masjidName || "Masjid Nurul Fajri",
+            leg.settings?.targetAmount ?? 30000000,
+            leg.settings?.unitPrice ?? 150000,
+            "kursi",
+            ["Kursi Masjid", "Tenda Masjid", "Kursi & Tenda (Umum)", "Ongkir & Perlengkapan"],
+            Array.isArray(leg.transactions) ? leg.transactions : [],
+            ""
+          );
+          return { activeProgramId: "prog-1", programs: [p1] };
+        }
+      } catch (e) {}
+
+      const defaultProg = createProgramObj(
+        "prog-1",
+        "Program Pengadaan Kursi & Tenda",
+        "Masjid Nurul Fajri",
+        30000000,
+        150000,
+        "kursi",
+        ["Donasi Umum", "Pengadaan Barang", "Material & Perlengkapan", "Operasional"],
+        [
+          { id: "tx-1", type: "income", date: new Date().toISOString().slice(0, 10), name: "H. Abdullah & Keluarga", category: "Donasi Umum", amount: 1000000, anonymous: false, note: "Transfer BSI" }
+        ],
+        ""
+      );
+      return { activeProgramId: "prog-1", programs: [defaultProg] };
+    }
+
+    let appState = loadInitialState();
+    let txType = "income";
+    let filterMode = "all";
+    let kwitansiText = "";
+    let draftBannerImage = "";
+
+    function getActiveProgram() {
+      return appState.programs.find(p => p.id === appState.activeProgramId) || appState.programs[0];
+    }
+
+    const save = () => {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        toast("Ukuran foto terlalu besar untuk penyimpanan lokal. Pilih foto lebih kecil.");
+      }
+    };
+
+    const rp = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(n) || 0);
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = "none", 2600);
+    }
+
+    /* BANNER FOTO */
+    function applyBanner() {
+      const prog = getActiveProgram();
+      const bannerEl = document.getElementById("appBanner");
+      const img = (prog.bannerImage || "").trim();
+      if (img) {
+        const safeCssUrl = img.replace(/"/g, "%22");
+        bannerEl.style.setProperty("--banner-img", `url("${safeCssUrl}")`);
+        bannerEl.classList.add("has-banner");
+      } else {
+        bannerEl.style.removeProperty("--banner-img");
+        bannerEl.classList.remove("has-banner");
+      }
+    }
+
+    function updateBannerPreviewBox(src) {
+      const box = document.getElementById("bannerPreviewBox");
+      if (src && src.trim()) {
+        const safeCssUrl = src.trim().replace(/"/g, "%22");
+        box.style.backgroundImage = `url("${safeCssUrl}")`;
+        box.style.color = "#ffffff";
+        box.style.textShadow = "0 1px 4px rgba(0,0,0,0.75)";
+        box.textContent = "Pratinjau Banner";
+      } else {
+        box.style.backgroundImage = "none";
+        box.style.color = "var(--text-muted)";
+        box.style.textShadow = "none";
+        box.textContent = "Belum ada foto banner terpasang";
+      }
+    }
+
+    function openBannerModal() {
+      const prog = getActiveProgram();
+      draftBannerImage = prog.bannerImage || "";
+      document.getElementById("bannerUrlInput").value = draftBannerImage.startsWith("http") ? draftBannerImage : "";
+      updateBannerPreviewBox(draftBannerImage);
+      openModal("bannerModal");
+    }
+
+    function handleBannerUrlInput(val) {
+      draftBannerImage = val.trim();
+      updateBannerPreviewBox(draftBannerImage);
+    }
+
+    function handleBannerFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // Kompres ringan lebar maks 1000px agar hemat memori browser HP
+          const maxW = 1000;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          draftBannerImage = canvas.toDataURL("image/jpeg", 0.78);
+          document.getElementById("bannerUrlInput").value = "";
+          updateBannerPreviewBox(draftBannerImage);
+          toast("Foto siap dipasang!");
+        };
+        img.src = String(e.target?.result || "");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function removeBannerImage() {
+      draftBannerImage = "";
+      document.getElementById("bannerUrlInput").value = "";
+      updateBannerPreviewBox("");
+      toast("Foto banner dikosongkan");
+    }
+
+    function saveBannerImage() {
+      const prog = getActiveProgram();
+      prog.bannerImage = draftBannerImage;
+      save();
+      applyBanner();
+      closeModal("bannerModal");
+      toast(draftBannerImage ? "Foto banner diperbarui!" : "Kembali ke banner bawaan");
+    }
+
+    /* NAVIGASI & FORM */
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function goAdd(type) {
+      resetForm();
+      setType(type);
+      switchTab("form");
+    }
+
+    function setType(type) {
+      txType = type;
+      document.getElementById("swIn").className = type === "income" ? "type-btn active-in" : "type-btn";
+      document.getElementById("swOut").className = type === "expense" ? "type-btn active-out" : "type-btn";
+      document.getElementById("lblName").textContent = type === "income" ? "Nama Penyumbang / Sumber Dana" : "Uraian Pengeluaran";
+      document.getElementById("rowAnon").style.display = type === "income" ? "flex" : "none";
+      const btn = document.getElementById("btnSubmit");
+      btn.className = type === "income" ? "btn-primary" : "btn-danger";
+      btn.textContent = type === "income" ? "💾 Simpan Kas Masuk" : "💾 Simpan Pengeluaran";
+    }
+
+    function addAmt(v) {
+      const el = document.getElementById("fAmount");
+      el.value = (Number(el.value) || 0) + v;
+    }
+
+    function populateCategoryDropdown() {
+      const prog = getActiveProgram();
+      const cats = prog.settings.categories && prog.settings.categories.length
+        ? prog.settings.categories
+        : ["Donasi Umum", "Perlengkapan", "Operasional"];
+      const sel = document.getElementById("fCat");
+      const prev = sel.value;
+      sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      if (cats.includes(prev)) sel.value = prev;
+    }
+
+    function resetForm() {
+      populateCategoryDropdown();
+      document.getElementById("editId").value = "";
+      document.getElementById("fDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("fName").value = "";
+      document.getElementById("fAmount").value = "";
+      document.getElementById("fAnon").checked = false;
+      document.getElementById("fNote").value = "";
+      document.getElementById("formTitle").textContent = "Catat Transaksi Baru";
+      document.getElementById("btnCancelEdit").style.display = "none";
+      setType("income");
+    }
+
+    function saveTx(e) {
+      e.preventDefault();
+      const prog = getActiveProgram();
+      const id = document.getElementById("editId").value;
+      const item = {
+        id: id || "tx-" + Date.now(),
+        type: txType,
+        date: document.getElementById("fDate").value,
+        name: document.getElementById("fName").value.trim(),
+        category: document.getElementById("fCat").value,
+        amount: Math.max(1, parseInt(document.getElementById("fAmount").value, 10) || 0),
+        anonymous: txType === "income" && document.getElementById("fAnon").checked,
+        note: document.getElementById("fNote").value.trim()
+      };
+      if (id) {
+        const i = prog.transactions.findIndex(t => t.id === id);
+        if (i !== -1) prog.transactions[i] = item;
+        toast("Transaksi diperbarui");
+      } else {
+        prog.transactions.unshift(item);
+        toast("Transaksi tersimpan");
+      }
+      save();
+      resetForm();
+      render();
+      switchTab("home");
+    }
+
+    function editTx(id) {
+      const prog = getActiveProgram();
+      const t = prog.transactions.find(x => x.id === id);
+      if (!t) return;
+      populateCategoryDropdown();
+      document.getElementById("editId").value = t.id;
+      document.getElementById("fDate").value = t.date;
+      document.getElementById("fName").value = t.name;
+      document.getElementById("fCat").value = t.category;
+      document.getElementById("fAmount").value = t.amount;
+      document.getElementById("fAnon").checked = Boolean(t.anonymous);
+      document.getElementById("fNote").value = t.note || "";
+      document.getElementById("formTitle").textContent = "Edit Transaksi";
+      document.getElementById("btnCancelEdit").style.display = "inline-flex";
+      setType(t.type);
+      switchTab("form");
+    }
+
+    function delTx(id) {
+      if (!confirm("Hapus catatan ini?")) return;
+      const prog = getActiveProgram();
+      prog.transactions = prog.transactions.filter(x => x.id !== id);
+      save();
+      render();
+      toast("Data dihapus");
+    }
+
+    function setFilter(m) { filterMode = m; render(); }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function cardHtml(t) {
+      const isIn = t.type === "income";
+      return `
+        <div class="tx-item">
+          <div class="tx-top">
+            <div>
+              <div class="tx-name">${esc(t.name)} ${isIn && t.anonymous ? '<span style="font-size:0.7rem;background:#fbf4df;padding:1px 6px;border-radius:4px;">WA: Hamba Allah</span>' : ''}</div>
+              <div class="tx-sub">${esc(t.date)} • ${esc(t.category)}${t.note ? ' • ' + esc(t.note) : ''}</div>
+            </div>
+            <div class="${isIn ? 'tx-amt-in' : 'tx-amt-out'}">${isIn ? '+' : '−'} ${rp(t.amount)}</div>
+          </div>
+          <div class="tx-bottom">
+            <span class="badge ${isIn ? 'badge-in' : 'badge-out'}">${isIn ? 'Kas Masuk' : 'Pengeluaran'}</span>
+            <div style="display:flex; gap:6px;">
+              ${isIn ? `<button class="btn-soft btn-xs" onclick="openKwitansi('${t.id}')">🧾 Kwitansi</button>` : ''}
+              <button class="btn-outline btn-xs" onclick="editTx('${t.id}')">✏️</button>
+              <button class="btn-outline btn-xs" onclick="delTx('${t.id}')">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const prog = getActiveProgram();
+      const { programTitle, orgName, targetAmount, unitPrice, unitLabel } = prog.settings;
+
+      applyBanner();
+      document.title = programTitle;
+      document.getElementById("hdrProgram").textContent = programTitle;
+      document.getElementById("hdrOrg").textContent = orgName;
+      populateCategoryDropdown();
+
+      const inc = prog.transactions.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = prog.transactions.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const bal = inc - exp;
+      const pct = targetAmount > 0 ? Math.min(100, Math.round((inc / targetAmount) * 100)) : 0;
+      const est = unitPrice > 0 ? Math.floor(Math.max(0, bal) / unitPrice) : 0;
+
+      document.getElementById("valBalance").textContent = rp(bal);
+      document.getElementById("valIncome").textContent = rp(inc);
+      document.getElementById("valExpense").textContent = rp(exp);
+      document.getElementById("valPct").textContent = pct + "%";
+      document.getElementById("barProgress").style.width = pct + "%";
+      document.getElementById("valTarget").textContent = "Target: " + rp(targetAmount);
+      document.getElementById("valEstUnit").textContent = `Saldo ±${est} ${esc(unitLabel || "unit")}`;
+
+      const recent = prog.transactions.slice(0, 4);
+      document.getElementById("recentList").innerHTML = recent.length
+        ? recent.map(cardHtml).join("")
+        : '<p style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:16px 0;">Belum ada transaksi pada program ini.</p>';
+
+      const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const filtered = prog.transactions.filter(t => {
+        if (filterMode !== "all" && t.type !== filterMode) return false;
+        if (!q) return true;
+        return (t.name || "").toLowerCase().includes(q) || (t.note || "").toLowerCase().includes(q) || (t.category || "").toLowerCase().includes(q);
+      });
+
+      document.getElementById("fullList").innerHTML = filtered.length
+        ? filtered.map(cardHtml).join("")
+        : '<div class="card" style="text-align:center;color:var(--text-muted);">Tidak ada data yang cocok.</div>';
+    }
+
+    function openKwitansi(id) {
+      const prog = getActiveProgram();
+      const t = prog.transactions.find(x => x.id === id);
+      if (!t) return;
+      const { orgName, programTitle } = prog.settings;
+      document.getElementById("kwitansiBody").innerHTML = `
+        <div class="kwitansi-box">
+          <div style="text-align:center;border-bottom:1px dashed #9fc4b2;padding-bottom:8px;margin-bottom:10px;">
+            <div style="color:var(--primary);font-weight:700;">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+            <strong>${esc(orgName)}</strong>
+            <div style="font-size:0.78rem;color:var(--text-muted);">${esc(programTitle)}</div>
+          </div>
+          <div class="kwitansi-row"><span>Tanggal</span><strong>${esc(t.date)}</strong></div>
+          <div class="kwitansi-row"><span>Penyumbang</span><strong>${esc(t.name)}</strong></div>
+          <div class="kwitansi-row"><span>Kategori</span><strong>${esc(t.category)}</strong></div>
+          <div style="background:var(--primary-light);color:var(--primary-dark);padding:10px;border-radius:8px;text-align:center;font-size:1.15rem;font-weight:800;margin-top:10px;">
+            ${rp(t.amount)}
+          </div>
+        </div>
+      `;
+      kwitansiText = `*BUKTI PENERIMAAN DANA*\n${orgName}\n_${programTitle}_\n\nTanggal: ${t.date}\nPenyumbang: ${t.name}\nKategori: ${t.category}\nNominal: *${rp(t.amount)}*\n\nJazakumullahu Khairan Katsiran.`;
+      openModal("kwitansiModal");
+    }
+
+    function copyKwitansi() {
+      navigator.clipboard?.writeText(kwitansiText).then(() => toast("Teks kwitansi disalin!"));
+    }
+
+    function copyWAReport() {
+      const prog = getActiveProgram();
+      const { orgName, programTitle, targetAmount } = prog.settings;
+      const incomes = prog.transactions.filter(t => t.type === "income");
+      const expenses = prog.transactions.filter(t => t.type === "expense");
+      const inc = incomes.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = expenses.reduce((s, t) => s + Number(t.amount || 0), 0);
+      const pct = targetAmount > 0 ? Math.min(100, Math.round((inc / targetAmount) * 100)) : 0;
+
+      const lines = [
+        `🕌 *LAPORAN KAS — ${programTitle.toUpperCase()}*`,
+        `📍 *${orgName}*`,
+        `──────────────────`,
+        `🎯 Target: *${rp(targetAmount)}*`,
+        `💚 Terkumpul: *${rp(inc)}* (${pct}%)`,
+        `❤️ Pengeluaran: *${rp(exp)}*`,
+        `💰 Saldo Kas: *${rp(inc - exp)}*`,
+        ``,
+        `📋 *DAFTAR PENYUMBANG (${incomes.length}):*`
+      ];
+      incomes.forEach((t, i) => {
+        lines.push(`${i + 1}. ${t.anonymous ? "Hamba Allah" : t.name} — *${rp(t.amount)}*`);
+      });
+      if (expenses.length) {
+        lines.push(``, `🛒 *PENGELUARAN (${expenses.length}):*`);
+        expenses.forEach((t, i) => lines.push(`${i + 1}. ${t.name} — *${rp(t.amount)}*`));
+      }
+      navigator.clipboard?.writeText(lines.join("\n")).then(() => toast("Laporan WA disalin!"));
+    }
+
+    function exportCSV() {
+      const prog = getActiveProgram();
+      const slug = prog.settings.programTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "program";
+      const headers = ["Program", "Tanggal", "Jenis", "Nama / Uraian", "Kategori", "Nominal (Rp)", "Samaran WA", "Catatan"];
+      const rows = prog.transactions.map(t => [
+        prog.settings.programTitle,
+        t.date,
+        t.type === "income" ? "Pemasukan" : "Pengeluaran",
+        t.name,
+        t.category,
+        t.type === "income" ? Number(t.amount) : -Math.abs(Number(t.amount)),
+        t.anonymous ? "Ya" : "Tidak",
+        t.note || ""
+      ]);
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `kas-${slug}-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      toast("CSV diunduh! Siap diunggah ke Google Drive.");
+    }
+
+    function backupJSON() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" }));
+      a.download = `backup-semua-program-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      toast("Backup JSON semua program diunduh.");
+    }
+
+    function restoreJSON(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        try {
+          const p = JSON.parse(String(ev.target?.result || ""));
+          if (Array.isArray(p.programs) && p.programs.length > 0) {
+            appState = p;
+          } else if (Array.isArray(p.transactions)) {
+            const single = createProgramObj(
+              "prog-" + Date.now(),
+              p.settings?.programTitle || "Program Hasil Pulihkan",
+              p.settings?.orgName || p.settings?.masjidName || "Masjid / Lembaga",
+              p.settings?.targetAmount ?? 10000000,
+              p.settings?.unitPrice ?? 100000,
+              p.settings?.unitLabel || "unit",
+              p.settings?.categories || ["Donasi Umum", "Perlengkapan", "Operasional"],
+              p.transactions,
+              ""
+            );
+            appState = { activeProgramId: single.id, programs: [single] };
+          } else {
+            throw 0;
+          }
+          save();
+          render();
+          toast("Data berhasil dipulihkan!");
+        } catch { alert("File JSON tidak valid."); }
+        e.target.value = "";
+      };
+      r.readAsText(f);
+    }
+
+    function openSettings() {
+      const s = getActiveProgram().settings;
+      document.getElementById("cfgProgram").value = s.programTitle;
+      document.getElementById("cfgOrg").value = s.orgName;
+      document.getElementById("cfgTarget").value = s.targetAmount;
+      document.getElementById("cfgUnitPrice").value = s.unitPrice;
+      document.getElementById("cfgUnitLabel").value = s.unitLabel || "unit";
+      document.getElementById("cfgCategories").value = (s.categories || []).join(", ");
+      openModal("settingsModal");
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      const prog = getActiveProgram();
+      const rawCats = document.getElementById("cfgCategories").value
+        .split(",")
+        .map(c => c.trim())
+        .filter(Boolean);
+
+      prog.settings = {
+        programTitle: document.getElementById("cfgProgram").value.trim(),
+        orgName: document.getElementById("cfgOrg").value.trim(),
+        targetAmount: Math.max(0, parseInt(document.getElementById("cfgTarget").value, 10) || 0),
+        unitPrice: Math.max(1, parseInt(document.getElementById("cfgUnitPrice").value, 10) || 100000),
+        unitLabel: document.getElementById("cfgUnitLabel").value.trim() || "unit",
+        categories: rawCats.length ? rawCats : ["Donasi Umum", "Operasional"]
+      };
+      save();
+      render();
+      closeModal("settingsModal");
+      toast("Pengaturan program diperbarui");
+    }
+
+    function renderProgramList() {
+      const container = document.getElementById("programListContainer");
+      container.innerHTML = appState.programs.map(p => {
+        const isAct = p.id === appState.activeProgramId;
+        const inc = p.transactions.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+        const exp = p.transactions.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+        return `
+          <div class="prog-item ${isAct ? 'active-prog' : ''}">
+            <div style="min-width:0; flex:1;" onclick="selectProgram('${p.id}')">
+              <div style="font-weight:700; font-size:0.92rem;">${esc(p.settings.programTitle)} ${isAct ? '✅' : ''}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">Saldo: ${rp(inc - exp)} • ${p.transactions.length} transaksi</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${!isAct ? `<button class="btn-soft btn-xs" onclick="selectProgram('${p.id}')">Buka</button>` : ''}
+              ${appState.programs.length > 1 ? `<button class="btn-outline btn-xs" onclick="deleteProgram('${p.id}')">🗑️</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectProgram(id) {
+      appState.activeProgramId = id;
+      save();
+      resetForm();
+      render();
+      closeModal("programsModal");
+      toast("Beralih ke: " + getActiveProgram().settings.programTitle);
+    }
+
+    function createNewProgram(e) {
+      e.preventDefault();
+      const title = document.getElementById("newProgTitle").value.trim();
+      const target = Math.max(0, parseInt(document.getElementById("newProgTarget").value, 10) || 0);
+      if (!title) return;
+      const curOrg = getActiveProgram().settings.orgName;
+      const newProg = createProgramObj(
+        "prog-" + Date.now(),
+        title,
+        curOrg,
+        target,
+        100000,
+        "unit",
+        ["Donasi Umum", "Pengadaan", "Operasional"],
+        [],
+        ""
+      );
+      appState.programs.unshift(newProg);
+      appState.activeProgramId = newProg.id;
+      save();
+      document.getElementById("newProgTitle").value = "";
+      document.getElementById("newProgTarget").value = "";
+      resetForm();
+      render();
+      closeModal("programsModal");
+      toast("Program baru dibuat!");
+    }
+
+    function deleteProgram(id) {
+      if (appState.programs.length <= 1) return;
+      if (!confirm("Hapus program ini beserta seluruh riwayat transaksinya?")) return;
+      appState.programs = appState.programs.filter(p => p.id !== id);
+      if (appState.activeProgramId === id) {
+        appState.activeProgramId = appState.programs[0].id;
+      }
+      save();
+      renderProgramList();
+      render();
+      toast("Program dihapus");
+    }
+
+    function openModal(id) {
+      if (id === "programsModal") renderProgramList();
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    resetForm();
+    render();
+  </script>
+</body>
+</html>
